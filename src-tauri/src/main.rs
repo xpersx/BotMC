@@ -19,11 +19,26 @@ impl Drop for Engine { fn drop(&mut self){self.kill();} }
 #[tauri::command]
 fn engine_endpoint(state:State<'_,Engine>)->Result<Endpoint,String>{state.endpoint.lock().map_err(|e|e.to_string())?.clone().ok_or("Motor iniciando".into())}
 #[tauri::command]
+async fn engine_request(app: AppHandle, path: String, command: Option<serde_json::Value>) -> Result<serde_json::Value,String> {
+    if !(path == "/state" || path.starts_with("/state?selected=") || path == "/command") { return Err("Ruta inválida".into()); }
+    tauri::async_runtime::spawn_blocking(move || {
+        let ep = engine_endpoint(app.state::<Engine>())?;
+        let client = reqwest::blocking::Client::builder().timeout(Duration::from_secs(10)).build().map_err(|e|e.to_string())?;
+        let url = format!("http://127.0.0.1:{}{}",ep.port,path);
+        let request = match command { Some(c) => client.post(url).json(&c), None => client.get(url) };
+        let response = request.bearer_auth(ep.token).send().map_err(|e|e.to_string())?;
+        let status = response.status();
+        let data: serde_json::Value = response.json().map_err(|e|e.to_string())?;
+        if !status.is_success() { return Err(data["error"].as_str().unwrap_or("Error del motor").to_string()); }
+        Ok(data)
+    }).await.map_err(|e|e.to_string())?
+}
+#[tauri::command]
 fn minimize_window(app:AppHandle)->Result<(),String>{app.get_webview_window("main").ok_or("Ventana no disponible")?.minimize().map_err(|e|e.to_string())}
 #[tauri::command]
 fn hide_window(app:AppHandle)->Result<(),String>{app.get_webview_window("main").ok_or("Ventana no disponible")?.hide().map_err(|e|e.to_string())}
 #[tauri::command]
-fn quit_app(app:AppHandle){let state=app.state::<Engine>();let _=state.send("shutdown");state.kill();app.exit(0);}
+fn quit_app(app:AppHandle){let state=app.state::<Engine>();let handle=app.clone();drop(state);std::thread::spawn(move||{let state=handle.state::<Engine>();let _=state.send("shutdown");state.kill();handle.exit(0);});}
 fn show(app:&AppHandle){if let Some(w)=app.get_webview_window("main"){let _=w.show();let _=w.unminimize();let _=w.set_focus();}}
 fn start(app:AppHandle)->Result<(),Box<dyn std::error::Error>> {
     let runtime=app.path().resource_dir()?.join("runtime");
@@ -39,7 +54,7 @@ fn start(app:AppHandle)->Result<(),Box<dyn std::error::Error>> {
 }
 fn main(){
     tauri::Builder::default().plugin(tauri_plugin_single_instance::init(|app,_,_|show(app))).manage(Engine::default())
-    .invoke_handler(tauri::generate_handler![engine_endpoint,minimize_window,hide_window,quit_app])
+    .invoke_handler(tauri::generate_handler![engine_endpoint,engine_request,minimize_window,hide_window,quit_app])
     .setup(|app|{
         let open=MenuItem::with_id(app,"open","Abrir LiquidBrinx",true,None::<&str>)?;
         let stop=MenuItem::with_id(app,"stop","Detener todo",true,None::<&str>)?;
