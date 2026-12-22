@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -40,3 +40,19 @@ jobs:
           path: dist/**
           if-no-files-found: error
           retention-days: 30
+      - name: Publicar Release v0.1
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $installers = @(Get-ChildItem dist -File -Filter *.exe | Where-Object { $_.Name -ne 'BOT.exe' })
+          if ($installers.Count -eq 0) { throw 'No se encontro instalador' }
+          gh release view v0.1 --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v0.1 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "LiquidBrinx 0.1" --notes "Version prototipo para Windows x64, sin Electron. Pruebas reales de Minecraft pendientes." --prerelease
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear release' }
+          }
+          foreach ($installer in $installers) {
+            gh release upload v0.1 $installer.FullName --repo $env:GITHUB_REPOSITORY --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo subir instalador' }
+          }
