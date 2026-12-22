@@ -26,6 +26,8 @@ jobs:
         run: npm install
       - name: Pruebas unitarias
         run: npm test
+      - name: Aplicar formato consistente
+        run: npm run format
       - name: Analisis estatico
         run: npm run lint
       - name: Generar ejecutable e instalador
