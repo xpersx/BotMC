@@ -151,12 +151,14 @@ export function minecraftAdapter(): Adapter {
     };
     return {
         create(a) {
-            const bot = mine.createBot({ host: a.host, port: a.port, username: a.username, auth: 'offline', version: false, viewDistance: a.view, hideErrors: true });
+            const bot = mine.createBot({ host: a.host, port: a.port, username: a.username, auth: 'offline', version: false, viewDistance: a.view, hideErrors: false });
             bot.loadPlugin(pf.pathfinder);
             bot.loadPlugin(req('mineflayer-tool').plugin);
-            bot.loadPlugin(req('mineflayer-collectblock').plugin);
+            // Collection tasks use the existing pathfinder and tool plugins.
             bot.loadPlugin(req('mineflayer-pvp').plugin);
-            bot.loadPlugin(req('mineflayer-armor-manager'));
+            const armor = req('mineflayer-armor-manager');
+            const armorPlugin = typeof armor === 'function' ? armor : armor.plugin ?? armor.default;
+            if (typeof armorPlugin === 'function') bot.loadPlugin(armorPlugin);
             return bot;
         },
         near: (p, r = 2) => new pf.goals.GoalNear(p.x, p.y, p.z, r), follow: e => new pf.goals.GoalFollow(e, 2), vec: p => new Vec3(p.x, p.y, p.z),
