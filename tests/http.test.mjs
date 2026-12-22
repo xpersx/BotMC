@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Manager } from '../build/engine/manager.js';
+import { Storage } from '../build/engine/storage.js';
+import { createApi } from '../build/engine/http.js';
+import { defaultAccount } from '../build/shared/protocol.js';
+import { mockAdapter } from './mock.mjs';
+test('API HTTP real en loopback: token, CORS, alta y lectura', async (t) => { const dir = await mkdtemp(join(tmpdir(), 'lb-http-')); const manager = new Manager(mockAdapter(), new Storage(dir)); await manager.init(); const api = createApi(manager, 'token-test'); await new Promise(r => api.listen(0, '127.0.0.1', r)); t.after(async () => { await manager.shutdown(); await new Promise(r => api.close(r)); await rm(dir, { recursive: true, force: true }); }); const url = `http://127.0.0.1:${api.address().port}`; assert.equal((await fetch(url + '/state')).status, 401); assert.equal((await fetch(url + '/state', { headers: { Authorization: 'Bearer token-test', Origin: 'https://evil.invalid' } })).status, 403); const headers = { Authorization: 'Bearer token-test', 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:1420' }; const res = await fetch(url + '/command', { method: 'POST', headers, body: JSON.stringify({ type: 'save', account: { ...defaultAccount('a1'), username: 'TestBot' } }) }); assert.equal(res.status, 200); assert.equal(res.headers.get('access-control-allow-origin'), 'http://127.0.0.1:1420'); const state = await fetch(url + '/state', { headers }).then(r => r.json()); assert.equal(state.accounts.length, 1); assert.equal(state.accounts[0].account.username, 'TestBot'); });

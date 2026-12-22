@@ -1,0 +1,2 @@
+# Servidor QA local
+No se ha descargado un JAR: el acceso a red de este entorno falló. En un entorno con red, descarga una versión Paper compatible con Mineflayer desde https://papermc.io/downloads/paper, coloca el JAR como `paper.jar`, revisa la EULA oficial de Minecraft y acéptala tú mismo si procede. Ejecuta `java -Xms512M -Xmx2G -jar paper.jar --nogui` desde este directorio. Está limitado a loopback y `online-mode=false`; no lo expongas a Internet. Para pruebas de autenticación instala y configura un plugin de login y revisa los patrones de mensajes del motor.

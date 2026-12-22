@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+.cache/
+.local/
+src-tauri/target/
+src-tauri/runtime/
+playwright-report/
+test-results/
+test-server/*.jar
+test-server/world*/
+*.log
+
+frontend/

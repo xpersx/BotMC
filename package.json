@@ -1,0 +1,7 @@
+{
+  "name": "liquidbrinx", "version": "0.1.0", "private": true, "description": "Control local de bots Minecraft Java para servidor propio", "type": "module",
+  "scripts": {"dev":"node scripts/dev.mjs", "compile":"tsc -p tsconfig.json", "test":"npm run compile && node --test tests/*.test.mjs", "lint":"eslint src tests scripts && prettier --check src tests scripts", "format":"prettier --write src tests scripts", "build":"node scripts/build.mjs", "tauri":"tauri", "test:live":"npm run compile && node tests/live.mjs"},
+  "dependencies": {"mineflayer":"^4.20.1","mineflayer-pathfinder":"^2.4.5","mineflayer-collectblock":"^1.5.0","mineflayer-tool":"^1.2.0","mineflayer-pvp":"^1.3.2","mineflayer-armor-manager":"^2.0.1","minecraft-data":"^3.80.0","vec3":"^0.1.10","@tauri-apps/api":"^2.0.0"},
+  "devDependencies": {"typescript":"^5.7.3","@types/node":"^22.0.0","@tauri-apps/cli":"^2.0.0","vite":"^6.0.0","eslint":"^9.0.0","typescript-eslint":"^8.0.0","prettier":"^3.0.0","@playwright/test":"^1.49.0"},
+  "engines":{"node":">=22"}
+}
