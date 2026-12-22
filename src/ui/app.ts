@@ -63,7 +63,7 @@ async function refresh() { if (!endpoint || pending || paused)
         selected = state.accounts[0]?.account.id ?? '';
     render();
 }
-catch (e) {
+catch {
     ready = false;
     $('engine').textContent = 'Motor sin respuesta';
     $('engine').classList.remove('ready');
