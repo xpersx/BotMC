@@ -30,7 +30,7 @@ let ready = false;
 let paused = false;
 const current = () => state.accounts.find(s => s.account.id === selected);
 function toast(message: string) { $('toast').textContent = message; $('toast').classList.add('visible'); clearTimeout(activeToast); activeToast = setTimeout(() => $('toast').classList.remove('visible'), 4500); }
-async function api(path: string, command?: Command) { if (!endpoint)
+async function api(path: string, command?: Command) { if (native) return native.core.invoke('engine_request', { path, command: command ?? null }); if (!endpoint)
     throw Error('Motor no disponible'); const res = await fetch(`http://127.0.0.1:${endpoint.port}${path}`, { method: command ? 'POST' : 'GET', headers: { Authorization: `Bearer ${endpoint.token}`, ...(command ? { 'Content-Type': 'application/json' } : {}) }, body: command ? JSON.stringify(command) : undefined }); const data = await res.json(); if (!res.ok)
     throw Error(data.error ?? 'Error de comunicación'); return data; }
 async function send(command: Command) { try {
@@ -42,7 +42,7 @@ catch (e) {
     toast(String(e));
     return false;
 } }
-async function bootstrap() { for (let i = 0; i < 30; i++) {
+async function bootstrap() { for (let i = 0; i < 120; i++) {
     try {
         endpoint = native ? await native.core.invoke('engine_endpoint') : await fetch('/bootstrap').then(r => { if (!r.ok)
             throw Error('Motor no disponible'); return r.json(); });
@@ -258,10 +258,8 @@ bind('background', () => { if (native)
     void native.core.invoke('hide_window');
 else
     toast('Disponible en la aplicación de escritorio'); $<HTMLDialogElement>('closeDialog').close(); });
-bind('quit', async () => { if (await send({ type: 'shutdown' })) {
-    if (native)
-        await native.core.invoke('quit_app');
-    else
+bind('quit', async () => { if (native) { try { await native.core.invoke('quit_app'); } catch (e) { toast(String(e)); } return; }
+    if (await send({ type: 'shutdown' })) {
         toast('Cuentas desconectadas');
     $<HTMLDialogElement>('closeDialog').close();
 } });
