@@ -28,7 +28,7 @@ if (createHash('sha256').update(zip).digest('hex') !== expected)
     throw Error('Checksum de Node inválido');
 const archive = resolve(cache, name);
 await writeFile(archive, zip);
-run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Expand-Archive -LiteralPath '${archive.replaceAll("'", "''")}' -DestinationPath '${cache.replaceAll("'", "''")}' -Force`]);
+run('tar.exe', ['-xf', archive, '-C', cache]);
 await cp(resolve(cache, `node-${version}-win-x64/node.exe`), resolve(runtime, 'node.exe'));
 await cp(resolve(cache, `node-${version}-win-x64/LICENSE`), resolve(runtime, 'NODE-LICENSE.txt'));
 run('npm.cmd', ['run', 'tauri', '--', 'build', '--target', 'x86_64-pc-windows-msvc']);
