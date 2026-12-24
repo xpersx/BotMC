@@ -98,7 +98,8 @@ export function validateTask(t: Task) {
                 throw Error('Selecciona mobs.');
             break;
         case 'sleep':
-        case 'pickup': break;
+        case 'pickup':
+        case 'chunkLoader': break;
         default: throw Error('Tarea desconocida.');
     }
 }
