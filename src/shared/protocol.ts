@@ -26,6 +26,8 @@ export type Account = {
     waypoints: Record<string, Point>;
 };
 export type Task = {
+    kind: 'chunkLoader';
+} | {
     kind: 'ore';
     ores: Record<string, number>;
 } | {
