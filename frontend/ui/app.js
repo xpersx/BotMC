@@ -2,7 +2,7 @@ import { defaultAccount, defaultSettings } from '../shared/protocol.js';
 const native = window.__TAURI__;
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ?? c));
-const tabs = ['Conexión', 'Panel', 'Control', 'Minería', 'Granjas', 'Pesca', 'Madera', 'Combate', 'Jugadores', 'Utilidades', 'Registro', 'Ajustes'];
+const tabs = ['Conexión', 'Panel', 'Control', 'Chunks', 'Minería', 'Granjas', 'Pesca', 'Madera', 'Combate', 'Jugadores', 'Utilidades', 'Registro', 'Ajustes'];
 const names = { offline: 'Desconectado', connecting: 'Conectando', login: 'Autenticando', online: 'En línea', retry: 'Reconectando' };
 let endpoint;
 let state = { accounts: [], settings: { ...defaultSettings } };
@@ -149,6 +149,9 @@ function renderTab(s) {
         case 'Control':
             html = card('Control manual', 'Pausa tareas automáticas. WASD, espacio, shift, flechas y botones.', `<div class="checks">${check('Activar control manual', 'manual', s.manual)}</div><div class="keypad"><span></span><button data-key="forward">W</button><span></span><button data-key="left">A</button><button data-key="back">S</button><button data-key="right">D</button><button data-key="jump">⤒</button><button data-key="sneak">⇧</button><button data-key="hit">Golpe</button></div><div class="actions"><button data-key="lookLeft">←</button><button data-key="lookUp">↑</button><button data-key="lookDown">↓</button><button data-key="lookRight">→</button><button data-key="use">Usar</button></div>`);
             break;
+        case 'Chunks':
+            html = card('Mantener chunks cargados', 'El bot permanece conectado e inmóvil. La carga y simulación de chunks dependen del servidor.', `<div class="actions">${action('Activar Chunk Loader', 'startChunk')}${action('Detener Chunk Loader', 'stopChunk', 'danger')}</div>`);
+            break;
         case 'Minería': {
             const ores = ['coal_ore', 'copper_ore', 'iron_ore', 'gold_ore', 'redstone_ore', 'lapis_ore', 'diamond_ore', 'emerald_ore', 'deepslate_coal_ore', 'deepslate_copper_ore', 'deepslate_iron_ore', 'deepslate_gold_ore', 'deepslate_redstone_ore', 'deepslate_lapis_ore', 'deepslate_diamond_ore', 'deepslate_emerald_ore', 'nether_quartz_ore', 'nether_gold_ore', 'ancient_debris'];
             html = card('Minerales', 'Cantidad de bloques de mineral a romper. Solo bloques cargados y accesibles.', `<div class="ore-grid">${ores.map(o => `<label class="ore">${esc(o.replaceAll('_', ' '))}<input type="number" data-ore="${o}" min="0" max="10000" value="0"></label>`).join('')}</div><div class="actions">${action('Iniciar minería', 'mineOre')}</div>`) + card('Minería por capas', 'Define bloque, alturas y radio.', `<div class="form-grid">${input('Bloque', 'layerBlock', 'cobblestone')}${input('Radio (bloques)', 'layerRadius', 16, 'number')}${input('Y mínima', 'minY', 65, 'number')}${input('Y máxima', 'maxY', 78, 'number')}</div><div class="actions">${action('Minar capas', 'mineLayer')}</div>`);
@@ -199,6 +202,8 @@ function wire(s) {
     if ($('manual'))
         $('manual').onchange = () => void send({ type: 'manual', id: selected, enabled: checked('manual') });
     document.querySelectorAll('[data-key]').forEach(el => { el.onpointerdown = e => { e.preventDefault(); el.setPointerCapture(e.pointerId); key(el.dataset.key ?? '', true); el.classList.add('pressed'); }; el.onpointerup = el.onpointercancel = () => { key(el.dataset.key ?? '', false); el.classList.remove('pressed'); }; });
+    bind('startChunk', () => task({ kind: 'chunkLoader' }));
+    bind('stopChunk', () => send({ type: 'stop', id: selected }));
     bind('mineOre', () => task({ kind: 'ore', ores: Object.fromEntries([...document.querySelectorAll('[data-ore]')].filter(i => Number(i.value) > 0).map(i => [i.dataset.ore, Number(i.value)])) }));
     bind('mineLayer', () => task({ kind: 'layer', block: val('layerBlock'), minY: num('minY'), maxY: num('maxY'), radius: num('layerRadius') }));
     bind('stone', () => task({ kind: 'stone', radius: num('stoneRadius') }));
