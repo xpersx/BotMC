@@ -31,6 +31,13 @@ export async function utility(c: Context) { const t = c.job.task; switch (t.kind
         await c.bot.sleep(bed);
         return;
     }
+    case 'chunkLoader':
+        // Remain connected and stationary so the server can keep nearby chunks loaded.
+        // Actual simulation depends on server view/simulation distance and plugin rules.
+        c.bot.clearControlStates();
+        c.bot.pathfinder.setGoal(null);
+        while (!c.signal.aborted) await c.wait(1000);
+        return;
     case 'freeze':
         c.bot.clearControlStates();
         c.bot.pathfinder.setGoal(null);
