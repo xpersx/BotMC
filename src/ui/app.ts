@@ -30,7 +30,7 @@ let ready = false;
 let paused = false;
 const current = () => state.accounts.find(s => s.account.id === selected);
 function toast(message: string) { $('toast').textContent = message; $('toast').classList.add('visible'); clearTimeout(activeToast); activeToast = setTimeout(() => $('toast').classList.remove('visible'), 4500); }
-async function api(path: string, command?: Command) { if (native) return native.core.invoke('engine_request', { path, command: command ?? null }); if (!endpoint)
+async function api(path: string, command?: Command) { if (native) return native.core.invoke<State & {error?: string}>("engine_request", { path, command: command ?? null }); if (!endpoint)
     throw Error('Motor no disponible'); const res = await fetch(`http://127.0.0.1:${endpoint.port}${path}`, { method: command ? 'POST' : 'GET', headers: { Authorization: `Bearer ${endpoint.token}`, ...(command ? { 'Content-Type': 'application/json' } : {}) }, body: command ? JSON.stringify(command) : undefined }); const data = await res.json(); if (!res.ok)
     throw Error(data.error ?? 'Error de comunicación'); return data; }
 async function send(command: Command) { try {
@@ -63,7 +63,7 @@ async function refresh() { if (!endpoint || pending || paused)
         selected = state.accounts[0]?.account.id ?? '';
     render();
 }
-catch {
+catch (e) {
     ready = false;
     $('engine').textContent = 'Motor sin respuesta';
     $('engine').classList.remove('ready');

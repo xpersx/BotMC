@@ -1,0 +1,35 @@
+name: LiquidBrinx beta
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: false
+      - name: Build Windows launcher and setup
+        run: |
+          mkdir -p dist payload
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-H windowsgui" -o payload/BOT.exe portable/main.go
+          cp -r frontend build portable payload/
+          cp README.md payload/
+          cp setup/TERMINOS.txt payload/
+          python -c 'import json; p=json.load(open("package.json")); p.pop("devDependencies",None); p.pop("scripts",None); json.dump(p,open("payload/package.json","w"))'
+          cp setup/install.ps1 setup/TERMINOS.txt .
+          zip -qr setup/bundle.zip payload install.ps1 TERMINOS.txt
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-H windowsgui" -o "dist/BOT Setup.exe" setup/main.go
+          cp payload/BOT.exe dist/
+          cd dist && sha256sum *.exe > SHA256SUMS.txt
+      - name: Publish beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.2-beta --title "LiquidBrinx v0.2 Beta" --notes "Instalador Windows x64. Pruebas reales pendientes. Requiere Internet y Node.js." --prerelease || true
+          gh release upload v0.2-beta dist/* --clobber

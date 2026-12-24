@@ -1,0 +1,103 @@
+# Auditoria local LiquidBrinx
+## Pruebas ejecutadas
+TAP version 13
+# Subtest: Máximo diez cuentas y nombre único
+ok 1 - Máximo diez cuentas y nombre único
+  ---
+  duration_ms: 2.37911
+  type: 'test'
+  ...
+# Subtest: Puerto y parámetros inválidos se rechazan
+ok 2 - Puerto y parámetros inválidos se rechazan
+  ---
+  duration_ms: 0.240716
+  type: 'test'
+  ...
+# Subtest: Lista blanca y prefijo exacto
+ok 3 - Lista blanca y prefijo exacto
+  ---
+  duration_ms: 0.37224
+  type: 'test'
+  ...
+# Subtest: Capas: bordes, altura y radio
+ok 4 - Capas: bordes, altura y radio
+  ---
+  duration_ms: 0.377108
+  type: 'test'
+  ...
+# Subtest: Aplanado: cuatro esquinas distintas y área inclusiva
+ok 5 - Aplanado: cuatro esquinas distintas y área inclusiva
+  ---
+  duration_ms: 0.381173
+  type: 'test'
+  ...
+# Subtest: Backoff y escalonado acotados
+ok 6 - Backoff y escalonado acotados
+  ---
+  duration_ms: 0.224452
+  type: 'test'
+  ...
+# Subtest: Persistencia atómica concurrente y contraseña fuera de disco
+ok 7 - Persistencia atómica concurrente y contraseña fuera de disco
+  ---
+  duration_ms: 16.9982
+  type: 'test'
+  ...
+# Subtest: Diez sesiones simuladas independientes, desconexión y limpieza
+ok 8 - Diez sesiones simuladas independientes, desconexión y limpieza
+  ---
+  duration_ms: 98.220531
+  type: 'test'
+  ...
+# Subtest: Kick simulado, reconexión y cancelación manual
+ok 9 - Kick simulado, reconexión y cancelación manual
+  ---
+  duration_ms: 2168.113878
+  type: 'test'
+  ...
+# Subtest: Login simulado espera confirmación y oculta credencial
+ok 10 - Login simulado espera confirmación y oculta credencial
+  ---
+  duration_ms: 32.609944
+  type: 'test'
+  ...
+# Subtest: Comando !drop solo de jugador autorizado
+ok 11 - Comando !drop solo de jugador autorizado
+  ---
+  duration_ms: 19.150952
+  type: 'test'
+  ...
+# Subtest: Tarea goto simulada termina y no se repite
+ok 12 - Tarea goto simulada termina y no se repite
+  ---
+  duration_ms: 15.623944
+  type: 'test'
+  ...
+# Subtest: Timeout cancela la operación y abort limpia el timer
+ok 13 - Timeout cancela la operación y abort limpia el timer
+  ---
+  duration_ms: 10.733689
+  type: 'test'
+  ...
+# Subtest: API HTTP real en loopback: token, CORS, alta y lectura
+ok 14 - API HTTP real en loopback: token, CORS, alta y lectura
+  ---
+  duration_ms: 42.849027
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2443.686387
+## Integridad
+dist/BOT Setup.exe: PE32+ executable for MS Windows 6.01 (GUI), x86-64, 8 sections
+dist/BOT.exe:       PE32+ executable for MS Windows 6.01 (GUI), x86-64, 15 sections
+da7556a55811087b36200af66c5a7d1f10e5a6fbd5a7e7c27cbb4a1a21a97c8b  dist/BOT Setup.exe
+ZIP interno CRC correcto; BOT.exe coincide con payload; ZIP presente en ejecutable; recompilacion Go Windows GUI exit 0.
+## Bloqueos
+Wine/Windows no disponible. Mineflayer no instalado (MODULE_NOT_FOUND). npm ping EAI_AGAIN. Chromium ERR_BLOCKED_BY_ADMINISTRATOR. No se verificaron conexiones Minecraft reales, escritura de numeros ni instalacion Windows. No se modificaron binarios.

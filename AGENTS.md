@@ -1,2 +1,0 @@
-# LiquidBrinx
-TypeScript estricto (ESM/NodeNext), UI HTML/CSS, motor aislado por cuenta y protocolo compartido. Funciones pequeñas, nombres ingleses, comentarios del porqué en español. No Electron. No guardar claves en logs ni en JSON. Usar `npm test`, `npm run lint`, `npm run dev`, `npm run build` en Windows. Las pruebas simuladas no equivalen a integración Minecraft. No publicar binarios sin verificar.

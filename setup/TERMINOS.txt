@@ -1,0 +1,11 @@
+LIQUIDBRINX - TERMINOS DE USO Y PRIVACIDAD (borrador)
+
+El programa se proporciona tal cual, sin garantias de disponibilidad, seguridad, exactitud o compatibilidad. El usuario acepta utilizarlo exclusivamente en servidores propios o con autorizacion expresa, respetando las reglas del servidor, las leyes y los derechos de terceros. El usuario es responsable de sus acciones, configuraciones y del uso de los bots. No se autoriza el abuso, la evasion de restricciones ni la interrupcion de servicios.
+
+En la medida permitida por la ley aplicable, el distribuidor excluye garantias y responsabilidad por perdidas, danos, sanciones de servidores, perdida de datos o interrupciones derivados del uso o imposibilidad de uso. Nada excluye derechos irrenunciables ni responsabilidad que legalmente no pueda limitarse.
+
+Privacidad: el motor guarda configuraciones, cuentas, comandos y registros en %APPDATA%\LiquidBrinx. Los datos pueden incluir credenciales de acceso al servidor en texto legible; proteja su cuenta de Windows y no reutilice contrasenas. El motor se comunica con los servidores Minecraft configurados. La interfaz se sirve en 127.0.0.1. El instalador puede contactar Microsoft (winget), proveedores de Node.js y el registro npm para instalar dependencias; estos servicios tienen sus propias politicas. No se incorpora telemetria propia al instalador. Para borrar datos locales, cierre el motor y elimine la carpeta indicada. No se garantiza la privacidad de los servidores externos.
+
+Minecraft es una marca de sus respectivos titulares. LiquidBrinx no es un producto oficial de Mojang o Microsoft.
+
+Antes de distribuir comercialmente, el responsable debe completar su identidad, contacto de privacidad y revisar estos terminos con asesoramiento juridico aplicable.

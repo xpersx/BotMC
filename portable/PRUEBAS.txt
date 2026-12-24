@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: Máximo diez cuentas y nombre único
+ok 1 - Máximo diez cuentas y nombre único
+  ---
+  duration_ms: 1.985137
+  type: 'test'
+  ...
+# Subtest: Puerto y parámetros inválidos se rechazan
+ok 2 - Puerto y parámetros inválidos se rechazan
+  ---
+  duration_ms: 0.138515
+  type: 'test'
+  ...
+# Subtest: Lista blanca y prefijo exacto
+ok 3 - Lista blanca y prefijo exacto
+  ---
+  duration_ms: 0.261567
+  type: 'test'
+  ...
+# Subtest: Capas: bordes, altura y radio
+ok 4 - Capas: bordes, altura y radio
+  ---
+  duration_ms: 0.226966
+  type: 'test'
+  ...
+# Subtest: Aplanado: cuatro esquinas distintas y área inclusiva
+ok 5 - Aplanado: cuatro esquinas distintas y área inclusiva
+  ---
+  duration_ms: 0.227867
+  type: 'test'
+  ...
+# Subtest: Backoff y escalonado acotados
+ok 6 - Backoff y escalonado acotados
+  ---
+  duration_ms: 0.141509
+  type: 'test'
+  ...
+# Subtest: Persistencia atómica concurrente y contraseña fuera de disco
+ok 7 - Persistencia atómica concurrente y contraseña fuera de disco
+  ---
+  duration_ms: 14.191639
+  type: 'test'
+  ...
+# Subtest: Diez sesiones simuladas independientes, desconexión y limpieza
+ok 8 - Diez sesiones simuladas independientes, desconexión y limpieza
+  ---
+  duration_ms: 82.415811
+  type: 'test'
+  ...
+# Subtest: Kick simulado, reconexión y cancelación manual
+ok 9 - Kick simulado, reconexión y cancelación manual
+  ---
+  duration_ms: 2177.03414
+  type: 'test'
+  ...
+# Subtest: Login simulado espera confirmación y oculta credencial
+ok 10 - Login simulado espera confirmación y oculta credencial
+  ---
+  duration_ms: 32.324541
+  type: 'test'
+  ...
+# Subtest: Comando !drop solo de jugador autorizado
+ok 11 - Comando !drop solo de jugador autorizado
+  ---
+  duration_ms: 17.364884
+  type: 'test'
+  ...
+# Subtest: Tarea goto simulada termina y no se repite
+ok 12 - Tarea goto simulada termina y no se repite
+  ---
+  duration_ms: 13.032975
+  type: 'test'
+  ...
+# Subtest: Timeout cancela la operación y abort limpia el timer
+ok 13 - Timeout cancela la operación y abort limpia el timer
+  ---
+  duration_ms: 9.897916
+  type: 'test'
+  ...
+# Subtest: API HTTP real en loopback: token, CORS, alta y lectura
+ok 14 - API HTTP real en loopback: token, CORS, alta y lectura
+  ---
+  duration_ms: 41.954039
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2412.41185

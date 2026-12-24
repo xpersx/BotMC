@@ -154,7 +154,7 @@ export function minecraftAdapter(): Adapter {
             const bot = mine.createBot({ host: a.host, port: a.port, username: a.username, auth: 'offline', version: false, viewDistance: a.view, hideErrors: false });
             bot.loadPlugin(pf.pathfinder);
             bot.loadPlugin(req('mineflayer-tool').plugin);
-            // Collection tasks use the existing pathfinder and tool plugins.
+            
             bot.loadPlugin(req('mineflayer-pvp').plugin);
             const armor = req('mineflayer-armor-manager');
             const armorPlugin = typeof armor === 'function' ? armor : armor.plugin ?? armor.default;
