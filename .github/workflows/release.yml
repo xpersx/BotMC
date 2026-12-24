@@ -14,6 +14,13 @@ jobs:
         with:
           go-version: '1.23'
           cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile and test TypeScript engine
+        run: |
+          npm install --no-package-lock --no-audit --no-fund
+          npm test
       - name: Build Windows launcher and setup
         run: |
           mkdir -p dist payload
@@ -31,5 +38,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.2-beta --title "LiquidBrinx v0.2 Beta" --notes "Instalador Windows x64. Pruebas reales pendientes. Requiere Internet y Node.js." --prerelease || true
+          gh release create v0.2-beta --title "LiquidBrinx v0.2 Beta" --notes "Instalador Windows x64. Incluye modo Chunk Loader. Pruebas reales de Minecraft pendientes. Requiere Internet y Node.js." --prerelease || true
           gh release upload v0.2-beta dist/* --clobber
