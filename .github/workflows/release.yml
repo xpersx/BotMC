@@ -1,4 +1,4 @@
-name: LiquidBrinx beta
+name: LiquidBrinx Windows installer
 on:
   push:
     branches: [main]
@@ -7,7 +7,10 @@ permissions:
   contents: write
 jobs:
   package:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -17,24 +20,65 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Compile and test TypeScript engine
+      - name: Compile and test engine
         run: |
           npm install --no-package-lock --no-audit --no-fund
           npm test
-      - name: Build Windows launcher and setup
+      - name: Build fully bundled application
         run: |
-          mkdir -p dist payload
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-H windowsgui" -o payload/LiquidBrinx.exe portable/main.go
-          cp -r frontend build portable payload/
-          cp README.md payload/
-          cp setup/TERMINOS.txt payload/
-          python -c 'import json; p=json.load(open("package.json")); p.pop("devDependencies",None); p.pop("scripts",None); json.dump(p,open("payload/package.json","w"))'
-          cp setup/install.ps1 setup/TERMINOS.txt .
-          zip -qr setup/bundle.zip payload install.ps1 TERMINOS.txt
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-H windowsgui" -o "dist/LiquidBrinxSetup.exe" setup/main.go
+          New-Item -ItemType Directory -Force payload,dist | Out-Null
+          $env:GOOS='windows'
+          $env:GOARCH='amd64'
+          $env:CGO_ENABLED='0'
+          go build -ldflags="-H windowsgui" -o payload/LiquidBrinx.exe portable/main.go
+          if ($LASTEXITCODE -ne 0) { throw "Go launcher build failed" }
+          Copy-Item -Recurse frontend,build,portable payload/
+          Copy-Item README.md payload/
+          $package=Get-Content -Raw package.json | ConvertFrom-Json
+          $package.PSObject.Properties.Remove('devDependencies')
+          $package.PSObject.Properties.Remove('scripts')
+          $package | ConvertTo-Json -Depth 20 | Set-Content payload/package.json -Encoding utf8
+          Push-Location payload
+          npm install --omit=dev --no-package-lock --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "Dependency bundling failed" }
+          Pop-Location
+          $node=(Get-Command node.exe).Source
+          Copy-Item $node payload/node.exe
+          & payload/node.exe --version
+          Push-Location payload
+          & ./node.exe -e "require('mineflayer'); require('mineflayer-pathfinder'); console.log('Dependencies OK')"
+          if ($LASTEXITCODE -ne 0) { throw "Bundled app dependency verification failed" }
+          Pop-Location
+      - name: Compile native Inno Setup
+        run: |
+          $iscc='C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup install failed" }
+          }
+          & $iscc setup/liquidbrinx.iss
+          if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+          if (!(Test-Path dist/LiquidBrinxSetup.exe)) { throw "Missing installer" }
+      - name: Smoke test silent install and uninstall
+        run: |
+          $install=Join-Path $env:RUNNER_TEMP 'LiquidBrinxSmoke'
+          $installer=(Resolve-Path dist/LiquidBrinxSetup.exe).Path
+          $proc=Start-Process -FilePath $installer -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$install`"" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Installer failed: $($proc.ExitCode)" }
+          foreach($f in @('LiquidBrinx.exe','node.exe','portable/web.mjs','frontend/index.html','build/engine/manager.js','node_modules/mineflayer/package.json')) {
+            if (!(Test-Path (Join-Path $install $f))) { throw "Missing installed file $f" }
+          }
+          & (Join-Path $install 'node.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw "Bundled node does not work" }
+          $uninstaller=Join-Path $install 'unins000.exe'
+          if (!(Test-Path $uninstaller)) { throw "Uninstaller missing" }
+          $proc=Start-Process -FilePath $uninstaller -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Uninstall failed: $($proc.ExitCode)" }
       - name: Publish beta
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.2-beta --title "LiquidBrinx v0.3.2 Beta" --notes-file RELEASE_NOTES.md --prerelease
-          gh release upload v0.3.2-beta "dist/LiquidBrinxSetup.exe" --clobber
+          gh release create v0.4-beta --title "LiquidBrinx v0.4 Beta" --notes-file RELEASE_NOTES.md --prerelease
+          if ($LASTEXITCODE -ne 0) { throw "Release create failed" }
+          gh release upload v0.4-beta dist/LiquidBrinxSetup.exe --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Release upload failed" }
