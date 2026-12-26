@@ -36,5 +36,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3-beta --title "LiquidBrinx v0.3 Beta" --notes-file RELEASE_NOTES.md --prerelease
-          gh release upload v0.3-beta "dist/LiquidBrinxSetup.exe" --clobber
+          gh release create v0.3.1-beta --title "LiquidBrinx v0.3.1 Beta" --notes-file RELEASE_NOTES.md --prerelease
+          gh release upload v0.3.1-beta "dist/LiquidBrinxSetup.exe" --clobber
