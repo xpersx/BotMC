@@ -7,6 +7,7 @@ import (
  "io"
  "os"
  "os/exec"
+ "fmt"
  "path/filepath"
  "strings"
  "syscall"
@@ -44,6 +45,8 @@ func run() error {
  }
  c:=exec.Command("powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File",filepath.Join(d,"install.ps1"))
  c.SysProcAttr=&syscall.SysProcAttr{HideWindow:true}
- return c.Run()
+ output,err:=c.CombinedOutput()
+ if err!=nil{return fmt.Errorf("PowerShell: %w; %s",err,string(output))}
+ return nil
 }
 func main(){if e:=run();e!=nil{msg("Setup no completado: "+e.Error())}}
