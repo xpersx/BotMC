@@ -33,5 +33,5 @@ try {
  if($proc.ExitCode -ne 0){throw "npm fallo. Consulte $err. Elimine la carpeta parcial antes de reintentar."}
  Copy-Item -LiteralPath $node -Destination (Join-Path $dest 'node.exe')
  if($s.Checked){$shell=New-Object -ComObject WScript.Shell; $link=$shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'LiquidBrinx.lnk')); $link.TargetPath=Join-Path $dest 'LiquidBrinx.exe'; $link.WorkingDirectory=$dest; $link.Save()}
- if(Confirm "Instalacion completada en $dest. Desea abrir LiquidBrinx?"){Start-Process -FilePath (Join-Path $dest 'BOT.exe') -WorkingDirectory $dest}
+ if(Confirm "Instalacion completada en $dest. Iniciar LiquidBrinx ahora?"){Start-Process -FilePath (Join-Path $dest 'LiquidBrinx.exe') -WorkingDirectory $dest}
 } catch {Msg ('Instalacion no completada: '+$_.Exception.Message); exit 1}
